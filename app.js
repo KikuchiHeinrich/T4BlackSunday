@@ -47,7 +47,7 @@ coffeeStore.start();
 
 function floatCoffee() {
   // Honour motion preferences while retaining the count and button feedback.
-  if (reducedMotion.matches || !Element.prototype.animate) return;
+  if (reducedMotion.matches || document.documentElement.dataset.motion === 'paused' || !Element.prototype.animate) return;
   while (particles.childElementCount >= 24) particles.firstElementChild.remove();
   const rect = coffeeButton.getBoundingClientRect();
   const x = rect.left + rect.width * (.3 + Math.random() * .4) - 26;
