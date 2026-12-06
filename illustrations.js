@@ -13,6 +13,7 @@
   const shouldPlay = () => wantsMotion() && inView && !document.hidden;
   function updateUI() {
     const playing = !video.paused && !failed;
+    video.style.visibility = failed ? 'hidden' : 'visible';
     root.dataset.motion = wantsMotion() ? 'playing' : 'paused';
     motionButton.setAttribute('aria-pressed', String(!playing));
     motionButton.textContent = playing ? '暂停动画' : '播放动画';
@@ -51,7 +52,8 @@
     }
   });
   playButton.addEventListener('click', requestPlay);
-  video.addEventListener('loadeddata', () => {failed=false;root.classList.add('frames-ready');syncPlayback();});
+  function mediaReady() {failed=false;root.classList.add('frames-ready');syncPlayback();}
+  video.addEventListener('loadeddata', mediaReady);
   video.addEventListener('playing', () => {blocked=false;updateUI();});
   video.addEventListener('pause', updateUI);
   video.addEventListener('error', () => {failed=true;root.classList.remove('frames-ready');updateUI();});
@@ -69,5 +71,8 @@
       clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>toast.classList.remove('show'),3500);
     });
   });
-  syncPlayback();
+  // Cached media can finish before this script registers loadeddata.
+  // Never rely on a past event to reveal a video that is already playing.
+  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) mediaReady();
+  else syncPlayback();
 })();
