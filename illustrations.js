@@ -1,11 +1,16 @@
-/* Four hand-drawn scenes occupy a 2x2 atlas; CSS swaps whole frames. */
+/* Stable-expression illustration, gentle hand animation, and reaction stickers. */
 (function () {
   const root = document.documentElement;
   const film = document.querySelector('.frame-film');
   const motionButton = document.getElementById('motion-toggle');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let userPaused = false, boostTimeout, toastTimeout;
+  let userPaused = false, toastTimeout, typing = null, inView = true;
   try { userPaused = localStorage.getItem('t4-motion') === 'paused'; } catch { /* Optional preference. */ }
+  function syncPlayback() {
+    if (!typing) return;
+    if (userPaused || reduceMotion.matches || document.hidden || !inView) typing.pause();
+    else typing.play();
+  }
   function setMotion() {
     const paused = userPaused || reduceMotion.matches;
     root.dataset.motion = paused ? 'paused' : 'playing';
@@ -19,6 +24,7 @@
         particle.remove();
       });
     }
+    syncPlayback();
   }
   setMotion();
   motionButton.addEventListener('click', () => {
@@ -27,14 +33,24 @@
     setMotion();
   });
   reduceMotion.addEventListener('change', setMotion);
-  document.addEventListener('visibilitychange', () => { root.classList.toggle('page-hidden', document.hidden); });
-  const sheet = new Image();
-  sheet.onload = async () => {
-    try { await sheet.decode(); } catch { /* onload already confirms a renderable image. */ }
-    root.classList.add('frames-ready');
+  document.addEventListener('visibilitychange', () => {
+    root.classList.toggle('page-hidden', document.hidden);syncPlayback();
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {inView=entry.isIntersecting;syncPlayback();}).observe(film);
+  }
+  const base = new Image();
+  base.onload = async () => {
+    try {
+      await base.decode();
+      typing = new TypingAnimation(film, base, () => {
+        root.classList.remove('frames-ready');typing = null;
+      });
+      root.classList.add('frames-ready');syncPlayback();
+    } catch { root.classList.remove('frames-ready'); }
   };
-  // Keep the original illustration visible if the sprite cannot load.
-  sheet.src = film.dataset.sheet;
+  // The same calm, closed-mouth artwork is also the static fallback.
+  base.src = film.dataset.base;
   document.querySelectorAll('.sticker-card').forEach(card => {
     card.addEventListener('click', () => {
       card.classList.remove('sticker-pop'); void card.offsetWidth; card.classList.add('sticker-pop');
@@ -46,7 +62,6 @@
   });
   document.getElementById('coffee').addEventListener('click', () => {
     if (root.dataset.motion === 'paused') return;
-    film.classList.add('extra-inspiration');
-    clearTimeout(boostTimeout); boostTimeout = setTimeout(() => film.classList.remove('extra-inspiration'), 1600);
+    typing?.encourage();
   });
 })();
