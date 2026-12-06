@@ -1,8 +1,8 @@
-/* Stable artwork with 48 continuous hand poses per two-second typing phrase.
-   The face, desk and background never swap frames or change expression. */
+/* Offline animation rig for the original panicked artwork.
+   Render 48 changing poses, then 12 rest frames, for each of three phrases. */
 (function () {
   const WIDTH = 1672, HEIGHT = 941, FRAMES = 48, FPS = 24;
-  const PHRASES = [700, 3800, 7100], CYCLE = 11200;
+  const PHRASES = [0, 2500, 5000], CYCLE = 7500;
   const smooth = (a, b, value) => {
     const t = Math.max(0, Math.min(1, (value - a) / (b - a)));
     return t * t * (3 - 2 * t);
@@ -12,18 +12,18 @@
   }
   function poseForFrame(frame, phrase = 0) {
     const t = frame / (FRAMES - 1);
-    const envelope = Math.sin(Math.PI * t) ** 2;
+    const envelope = smooth(0,.12,t) * (1-smooth(.88,1,t));
     const fingers = Array(8).fill(0);
     // Alternating finger taps, eased from rest to lift and back to the keys.
     const fingersInOrder = [[0,5,1,4,2,6,1],[5,1,6,0,4,2,5],[1,4,0,6,2,5,1]][phrase];
     fingersInOrder.forEach((finger, index) => {
       const center = .10 + index * .13;
       const distance = Math.abs(t-center) / .11;
-      if (distance < 1) fingers[finger] += (Math.cos(distance*Math.PI/2) ** 2) * (8 + index % 3) * envelope;
+      if (distance < 1) fingers[finger] += (Math.cos(distance*Math.PI/2) ** 2) * (5 + index % 3) * envelope;
     });
     const wrist = [
-      envelope * (1.3 + .8*Math.sin(t*Math.PI*3 + phrase)),
-      envelope * (1.2 + .7*Math.cos(t*Math.PI*3.5 + phrase))
+      envelope * (8 + 25*Math.sin(t*Math.PI*3 + phrase*.14)**2),
+      envelope * (7 + 23*Math.sin(t*Math.PI*3 + Math.PI*.5 + phrase*.14)**2)
     ];
     return { left: fingers.slice(0,4), right: fingers.slice(4), wrist };
   }
@@ -86,10 +86,10 @@
       const cols=144,rows=84,positions=[],left=[],right=[],wrists=[],indices=[];
       for(let row=0;row<=rows;row++)for(let col=0;col<=cols;col++){
         const x=col/cols*WIDTH,y=row/rows*HEIGHT;positions.push(col/cols,row/rows);
-        const leftLimit=1-smooth(788,807,y),rightLimit=1-smooth(807,827,y);
-        [654,678,702,729].forEach(cx=>left.push(ellipse(x,y,cx,767,17,41)*leftLimit));
-        [820,844,870,898].forEach(cx=>right.push(ellipse(x,y,cx,783,18,42)*rightLimit));
-        wrists.push(ellipse(x,y,718,741,106,78)*leftLimit,ellipse(x,y,919,757,125,80)*rightLimit);
+        const leftLimit=1-smooth(794,836,y),rightLimit=1-smooth(815,855,y);
+        [685,710,736,760].forEach(cx=>left.push(ellipse(x,y,cx,747,20,46)*leftLimit));
+        [912,939,966,993].forEach(cx=>right.push(ellipse(x,y,cx,774,21,46)*rightLimit));
+        wrists.push(ellipse(x,y,750,715,145,130)*leftLimit,ellipse(x,y,976,749,154,135)*rightLimit);
       }
       for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
         const a=row*(cols+1)+col,b=a+1,c=a+cols+1,d=c+1;indices.push(a,c,b,b,c,d);
