@@ -1,0 +1,4 @@
+[functions.t4-coffee]
+# The handler validates the publishable apikey; no user login is required.
+verify_jwt = false
+
