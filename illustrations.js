@@ -18,10 +18,10 @@
     motionButton.setAttribute('aria-pressed', String(!playing));
     motionButton.textContent = playing ? '暂停动画' : '播放动画';
     motionButton.disabled = false;
-    motionButton.title = playing ? '暂停赶工动画' : '播放赶工动画';
+    motionButton.title = playing ? '暂停夜班动画' : '播放夜班动画';
     playButton.hidden = playing || !inView || document.hidden;
-    playButton.querySelector('span').textContent = failed ? '重试赶工动画' : '播放赶工动画';
-    status.innerHTML = '<i></i> ' + (failed ? '动画暂未加载 · 点击重试' : playing ? '双手赶工中 · 动画播放中' : blocked ? '点击播放赶工动画' : '赶工动画 · 已暂停');
+    playButton.querySelector('span').textContent = failed ? '重试夜班动画' : '播放夜班动画';
+    status.innerHTML = '<i></i> ' + (failed ? '重试动画' : playing ? '夜班中' : blocked ? '点击播放' : '已暂停');
     if (!wantsMotion()) {
       document.querySelectorAll('.coffee-particle').forEach(particle => {
         particle.getAnimations().forEach(animation => animation.cancel());particle.remove();

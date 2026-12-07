@@ -12,6 +12,7 @@ const assert=require('node:assert/strict');
    await page.waitForFunction(()=>{const v=document.getElementById('typing-video');return v.readyState>=2&&!v.paused});
    const state=await page.locator('#typing-video').evaluate(v=>({opacity:getComputedStyle(v).opacity,visibility:getComputedStyle(v).visibility,ready:v.readyState,initialized:document.documentElement.classList.contains('frames-ready')}));
    assert.equal(state.opacity,'1');assert.equal(state.visibility,'visible');assert.equal(state.initialized,true);
+   if(await page.locator('#effects-toggle').count())await page.locator('#effects-toggle').click();
    await page.locator('#motion-toggle').click();
    // The local static server has no Range support. Use identical media bytes in a
    // blob for deterministic seeking; CSS, DOM and displayed pixels stay real.
@@ -31,9 +32,10 @@ const assert=require('node:assert/strict');
     const one=await sharp(a).extract(rect).removeAlpha().raw().toBuffer(),two=await sharp(b).extract(rect).removeAlpha().raw().toBuffer();
     let sum=0;for(let i=0;i<one.length;i++)sum+=Math.abs(one[i]-two[i]);return sum/one.length;
    }
-   const hands=await difference({x:620,y:650,w:470,h:170}),face=await difference({x:820,y:360,w:270,h:200});
-   assert(hands>2,`Displayed hands must visibly change, got ${hands}`);assert(hands>face*3,`Hand motion ${hands} must exceed static face variation ${face}`);
-   console.log('PASS',JSON.stringify({delayedScript:delayed,...state,displayedHandDifference:hands,faceDifference:face}));
+   const night=await page.locator('video source').getAttribute('src').then(src=>src.includes('night'));
+   const hands=await difference(night?{x:1380,y:500,w:190,h:240}:{x:620,y:650,w:470,h:170}),face=await difference(night?{x:1000,y:360,w:250,h:200}:{x:820,y:360,w:270,h:200});
+   assert(hands>(night?.25:2),`Displayed motion must visibly change, got ${hands}`);assert(hands>face*3,`Motion ${hands} must exceed static face variation ${face}`);
+   console.log('PASS',JSON.stringify({delayedScript:delayed,...state,displayedMotionDifference:hands,faceDifference:face}));
    await page.close();
   }
  }finally{await browser.close()}

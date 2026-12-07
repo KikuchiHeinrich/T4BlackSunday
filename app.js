@@ -1,18 +1,18 @@
-// Fixed promise: Sunday 2026-12-06, 24:00 in Asia/Shanghai.
-// Deliberately never rolls over to a fresh week after the deadline.
-const DEADLINE = Date.parse('2026-12-07T00:00:00+08:00');
-const WEEK_START = DEADLINE - 7 * 86400000;
+// Tonight: Monday 2026-12-07, 24:00 in Asia/Shanghai.
+// Deliberately never rolls over to a fresh night after the deadline.
+const DEADLINE = Date.parse('2026-12-08T00:00:00+08:00');
+const DAY_START = DEADLINE - 86400000;
 function getCountdown(now) {
   const elapsed = now >= DEADLINE;
   const total = Math.floor(Math.abs(DEADLINE - now) / 1000);
-  return {elapsed, days:Math.floor(total/86400),hours:Math.floor(total/3600)%24,minutes:Math.floor(total/60)%60,seconds:total%60,progress:Math.max(0,Math.min(100,(now-WEEK_START)/(DEADLINE-WEEK_START)*100))};
+  return {elapsed, days:Math.floor(total/86400),hours:Math.floor(total/3600)%24,minutes:Math.floor(total/60)%60,seconds:total%60,progress:Math.max(0,Math.min(100,(now-DAY_START)/(DEADLINE-DAY_START)*100))};
 }
 function render() {
   const value = getCountdown(Date.now());
   for (const key of ['days','hours','minutes','seconds']) document.getElementById(key).textContent=String(value[key]).padStart(2,'0');
-  document.getElementById('heading').innerHTML=value.elapsed?'这周结束已经<span class="dots">……</span>':'这周结束还有<span class="dots">……</span>';
-  document.getElementById('deadline-label').textContent=value.elapsed?'约定已超时':'约定截止';
-  document.getElementById('status').textContent=value.elapsed?'已过约定时间':'尚未发布';
+  document.getElementById('heading').innerHTML=value.elapsed?'今晚约定已超时<span class="dots">……</span>':'今晚结束还有<span class="dots">……</span>';
+  document.getElementById('deadline-label').textContent=value.elapsed?'约定已过':'今晚截止';
+  document.getElementById('status').textContent=value.elapsed?'仍在等':'等稳定版';
   document.getElementById('progress').style.width=value.progress+'%';
   document.getElementById('progress-text').textContent=value.progress.toFixed(1)+'%';
 }
@@ -25,7 +25,7 @@ const comboElement = document.getElementById('coffee-combo');
 const particles = document.getElementById('coffee-particles');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let personalCoffees = 0, lastClick = 0, combo = 0, comboTimeout, lastRenderedTotal = null;
-const thoughts = ['收到！这杯喝完就……再改一个 bug。', 'AA：心意收到了，你也要记得休息。', '猫猫翻了个身。开发继续。', '咖啡已到账，灵感正在连接中……'];
+const thoughts = ['AA：alpha 发了，Windows 今晚。', 't4：还在打包。', '猫猫翻了个身。', 'AA：再等等。'];
 function bump(element, className = 'bump') {
   element.classList.remove(className);
   void element.offsetWidth;
@@ -38,9 +38,9 @@ function showCoffeeState({total, pending, failed}) {
   document.querySelectorAll('.cup-shelf svg').forEach((cup, index) => cup.classList.toggle('filled', total !== null && total > index));
   syncElement.dataset.state = failed ? 'error' : 'ok';
   syncElement.textContent = failed
-    ? (pending ? `${pending} 杯还在路上，连接恢复后会自动送达。` : '咖啡罐暂时连不上，稍后会自动重试。')
-    : pending ? `${pending} 杯正在送到 t4 手上……`
-    : total === null ? '正在连接大家的咖啡罐……' : '已同步 · 所有人的咖啡都在这里';
+    ? (pending ? `${pending} 杯待送达` : '稍后重试')
+    : pending ? `${pending} 杯送达中`
+    : total === null ? '连接中…' : '';
 }
 const coffeeStore = new SharedCoffeeStore(window.COFFEE_CONFIG, showCoffeeState);
 coffeeStore.start();
@@ -73,9 +73,9 @@ coffeeButton.addEventListener('click', () => {
   const now = performance.now();
   combo = now - lastClick < 1400 ? combo + 1 : 1;
   lastClick = now;
-  document.getElementById('personal-coffee').textContent = `本页你已递出 ${personalCoffees} 杯心意`;
+  document.getElementById('personal-coffee').textContent = `你递了 ${personalCoffees} 杯`;
   document.getElementById('thought').textContent = thoughts[(personalCoffees-1) % thoughts.length];
-  document.getElementById('speech').textContent = personalCoffees % 2 ? '心意收到！再改一个 bug 就好！' : '我……我真的在写了！';
+  document.getElementById('speech').textContent = personalCoffees % 2 ? '收到。' : '今晚之前。';
   comboElement.textContent = combo > 1 ? `心意 × ${combo}` : '+1 杯心意';
   comboElement.classList.add('visible'); bump(comboElement);
   clearTimeout(comboTimeout); comboTimeout = setTimeout(() => comboElement.classList.remove('visible'), 1400);
